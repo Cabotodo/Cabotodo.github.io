@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+
+<title>House of Balloons</title>
+
+<!-- FUENTE ESTÉTICA -->
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+
+<style>
+
+body {
+
+  margin: 0;
+
+  overflow: hidden;
+
+  height: 100vh;
+
+  font-family: 'Poppins', sans-serif;
+
+  /* FONDO OSCURO CINEMÁTICO */
+
+  background:
+  linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.95)),
+  radial-gradient(circle, #111 0%, black 100%);
+}
+
+/* LETRAS */
+
+#letra {
+
+  position: fixed;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 90%;
+
+  text-align: center;
+
+  font-size: 55px;
+
+  font-weight: bold;
+
+  color: white;
+
+  letter-spacing: 2px;
+
+  /* BRILLO */
+
+  text-shadow:
+    0 0 10px white,
+    0 0 20px white,
+    0 0 40px white,
+    0 0 80px white;
+
+  opacity: 0;
+
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+
+  z-index: 10;
+}
+
+/* LLUVIA */
+
+.lluvia {
+
+  position: absolute;
+
+  width: 2px;
+  height: 90px;
+
+  background:
+  linear-gradient(
+    transparent,
+    rgba(255,255,255,0.7)
+  );
+
+  animation: caer linear infinite;
+}
+
+@keyframes caer {
+
+  0% {
+
+    transform: translateY(-100px);
+
+    opacity: 0;
+  }
+
+  10% {
+
+    opacity: 1;
+  }
+
+  100% {
+
+    transform: translateY(110vh);
+
+    opacity: 0;
+  }
+
+}
+
+/* PARTÍCULAS */
+
+.particula {
+
+  position: absolute;
+
+  color: white;
+
+  font-size: 10px;
+
+  opacity: 0.5;
+
+  animation: flotar 6s linear infinite;
+}
+
+@keyframes flotar {
+
+  0% {
+
+    transform:
+    translateY(100vh)
+    scale(0.5);
+
+    opacity: 0;
+  }
+
+  50% {
+
+    opacity: 1;
+  }
+
+  100% {
+
+    transform:
+    translateY(-10vh)
+    scale(1.2);
+
+    opacity: 0;
+  }
+
+}
+
+/* BOTÓN */
+
+button {
+
+  position: fixed;
+
+  bottom: 30px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  padding: 14px 28px;
+
+  border: none;
+
+  border-radius: 15px;
+
+  background: rgba(255,255,255,0.15);
+
+  backdrop-filter: blur(10px);
+
+  color: white;
+
+  font-size: 16px;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+
+  z-index: 20;
+}
+
+button:hover {
+
+  transform:
+  translateX(-50%)
+  scale(1.1);
+
+  background: rgba(255,255,255,0.25);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="letra"></div>
+
+<button onclick="iniciar()">
+Reproducir
+</button>
+
+<audio id="musica" src="house.mp3"></audio>
+
+<script>
+
+const letra =
+document.getElementById("letra");
+
+const musica =
+document.getElementById("musica");
+
+/*
+AQUÍ VAN LAS LETRAS
+Y TIEMPOS
+*/
+
+const frases = [
+
+  {
+    tiempo: 0,
+    texto: "AHORA ESTÁS EN MI MUNDO"
+  },
+
+  {
+    tiempo: 4,
+    texto: "PUEDES QUEDARTE"
+  },
+
+  {
+    tiempo: 7,
+    texto: "PUEDES QUEDARTE"
+  },
+
+  {
+    tiempo: 11,
+    texto: "PERO TÚ ME PERTENECES A MÍ"
+  }
+
+];
+
+function iniciar() {
+
+  musica.play();
+
+  musica.ontimeupdate = () => {
+
+    let tiempoActual =
+    musica.currentTime;
+
+    frases.forEach(frase => {
+
+      if (
+
+        tiempoActual >= frase.tiempo &&
+
+        tiempoActual < frase.tiempo + 1 &&
+
+        letra.textContent !== frase.texto
+
+      ) {
+
+        mostrarTexto(frase.texto);
+
+      }
+
+    });
+
+  };
+
+  /* LLUVIA */
+
+  setInterval(crearLluvia, 30);
+
+  /* PARTÍCULAS */
+
+  setInterval(crearParticula, 400);
+
+}
+
+function mostrarTexto(texto) {
+
+  letra.style.opacity = 0;
+
+  letra.style.transform =
+  "translate(-50%, -50%) scale(0.7)";
+
+  setTimeout(() => {
+
+    letra.textContent = texto;
+
+    letra.style.opacity = 1;
+
+    /* ZOOM SUAVE */
+
+    letra.style.transform =
+    "translate(-50%, -50%) scale(1)";
+
+  }, 200);
+
+}
+
+/* CREAR LLUVIA */
+
+function crearLluvia() {
+
+  const gota =
+  document.createElement("div");
+
+  gota.classList.add("lluvia");
+
+  gota.style.left =
+  Math.random() * 100 + "vw";
+
+  gota.style.animationDuration =
+  (0.5 + Math.random()) + "s";
+
+  document.body.appendChild(gota);
+
+  setTimeout(() => {
+
+    gota.remove();
+
+  }, 2000);
+
+}
+
+/* CREAR PARTÍCULAS */
+
+function crearParticula() {
+
+  const p =
+  document.createElement("div");
+
+  p.classList.add("particula");
+
+  p.textContent = "✦";
+
+  p.style.left =
+  Math.random() * 100 + "vw";
+
+  p.style.animationDuration =
+  (4 + Math.random() * 3) + "s";
+
+  document.body.appendChild(p);
+
+  setTimeout(() => {
+
+    p.remove();
+
+  }, 7000);
+
+}
+
+</script>
+
+</body>
+</html>
