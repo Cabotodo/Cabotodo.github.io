@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>House of Balloons</title>
+
+<style>
+
+body {
+  margin: 0;
+
+  /* FONDO MÁS ESTÉTICO */
+  background: radial-gradient(circle, #111 0%, black 100%);
+
+  overflow: hidden;
+
+  font-family: Arial, sans-serif;
+
+  height: 100vh;
+}
+
+/* LETRAS EN EL CENTRO */
+
+#letra {
+
+  position: fixed;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 90%;
+
+  text-align: center;
+
+  /* LETRAS MÁS GRANDES */
+  font-size: 50px;
+
+  font-weight: bold;
+
+  color: white;
+
+  /* BRILLO FUERTE */
+
+  text-shadow:
+    0 0 10px white,
+    0 0 20px white,
+    0 0 40px white,
+    0 0 80px white;
+
+  opacity: 0;
+
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+/* LLUVIA */
+
+.lluvia {
+
+  position: absolute;
+
+  width: 2px;
+  height: 80px;
+
+  background: rgba(255,255,255,0.5);
+
+  animation: caer linear infinite;
+}
+
+@keyframes caer {
+
+  0% {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+
+}
+
+/* BOTÓN */
+
+button {
+
+  position: fixed;
+
+  bottom: 30px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  padding: 12px 25px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  background: white;
+
+  font-size: 16px;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+button:hover {
+
+  transform: translateX(-50%) scale(1.1);
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="letra"></div>
+
+<button onclick="iniciar()">Reproducir</button>
+
+<audio id="musica" src="house.mp3"></audio>
+
+<script>
+
+const letra = document.getElementById("letra");
+
+const musica = document.getElementById("musica");
+
+/*
+AQUÍ COLOCAS LAS LETRAS
+Y LOS TIEMPOS
+*/
+
+const frases = [
+
+  { tiempo: 0, texto: "AHORA ESTÁS EN MI MUNDO" },
+
+  { tiempo: 5, texto: "PUEDES QUEDARTE" },
+
+  { tiempo: 7, texto: "PUEDES QUEDARTE" },
+
+  { tiempo: 11, texto: "PERO TÚ ME PERTENECES A MÍ" }
+
+];
+
+function iniciar() {
+
+  musica.play();
+
+  musica.ontimeupdate = () => {
+
+    let tiempoActual = musica.currentTime;
+
+    frases.forEach(frase => {
+
+      if (
+        tiempoActual >= frase.tiempo &&
+        tiempoActual < frase.tiempo + 1 &&
+        letra.textContent !== frase.texto
+      ) {
+
+        mostrarTexto(frase.texto);
+
+      }
+
+    });
+
+  };
+
+  /* LLUVIA MÁS INTENSA */
+
+  setInterval(crearLluvia, 30);
+
+}
+
+function mostrarTexto(texto) {
+
+  letra.style.opacity = 0;
+
+  letra.style.transform =
+    "translate(-50%, -50%) scale(0.8)";
+
+  setTimeout(() => {
+
+    letra.textContent = texto;
+
+    letra.style.opacity = 1;
+
+    /* EFECTO ZOOM */
+
+    letra.style.transform =
+      "translate(-50%, -50%) scale(1)";
+
+  }, 200);
+
+}
+
+function crearLluvia() {
+
+  const gota = document.createElement("div");
+
+  gota.classList.add("lluvia");
+
+  gota.style.left = Math.random() * 100 + "vw";
+
+  gota.style.animationDuration =
+    (0.5 + Math.random()) + "s";
+
+  document.body.appendChild(gota);
+
+  setTimeout(() => {
+
+    gota.remove();
+
+  }, 2000);
+
+}
+
+</script>
+
+</body>
+</html>
